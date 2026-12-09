@@ -1,22 +1,118 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="description" content="Descripción de la página">
-	<title>Micromouse</title>
-    <script src="ConexionESP.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Micromouse · Floodfill</title>
+  <link rel="stylesheet" href="estilos.css" />
+  <script src="Floodfill.js" defer></script>
+  <script src="ConexionESP.js" defer></script>
 </head>
 <body>
-    <section>
-        <button id = "btn_jsn">Mostrar JSON</button>
-        <button id = "btn_avanzar">Avanzar</button>
-        <button id = "btn_retroceder">Retroceder</button>
-        <button id = "btn_girar_izq">Izquierda</button>
-        <button id = "btn_girar_der">Derecha</button>
-        <button id = "btn_detener">Detener</button>
+  <header>
+    <h1>Micromouse · Floodfill</h1>
+    <div class="conexion">
+      <span id="estadoConexion" class="badge apagado">Desconectado</span>
+      <button id="btnConectar">Conectar</button>
+    </div>
+  </header>
 
+  <main>
+    <!-- ============ MATRICES ============ -->
+    <section class="vistas">
+      <div class="vista">
+        <h2>Mapeo</h2>
+        <canvas id="canvasMapeo" width="420" height="420"></canvas>
+      </div>
+      <div class="vista">
+        <h2>Floodfill</h2>
+        <canvas id="canvasFloodfill" width="420" height="420"></canvas>
+      </div>
     </section>
 
+    <!-- ============ PANEL ============ -->
+    <aside class="panel">
+      <div class="bloque">
+        <h2>Misión</h2>
+        <p><span class="etiqueta">Fase:</span> <strong id="estadoFase">—</strong></p>
+        <p><span class="etiqueta">Celda:</span> <strong id="estadoCelda">—</strong></p>
+        <p><span class="etiqueta">Rumbo:</span> <strong id="estadoRumbo">—</strong></p>
+        <p><span class="etiqueta">Último id:</span> <strong id="estadoUltimoId">—</strong></p>
+        <p><span class="etiqueta">Última acción:</span> <strong id="estadoUltimaAccion">—</strong></p>
+      </div>
+
+      <div class="bloque">
+        <h2>Sensores (mm)</h2>
+        <div class="sensores">
+          <div class="sensor">
+            <span class="nombre">Izquierda</span>
+            <strong id="sensorIzq">—</strong>
+            <span id="paredIzq" class="indicador">—</span>
+          </div>
+          <div class="sensor">
+            <span class="nombre">Frente</span>
+            <strong id="sensorFrente">—</strong>
+            <span id="paredFrente" class="indicador">—</span>
+          </div>
+          <div class="sensor">
+            <span class="nombre">Derecha</span>
+            <strong id="sensorDer">—</strong>
+            <span id="paredDer" class="indicador">—</span>
+          </div>
+        </div>
+        <label class="campo">
+          Umbral de pared
+          <input id="umbralPared" type="number" min="20" max="400" step="5" value="80" />
+        </label>
+        <p class="nota">≤ umbral → pared · ≥ umbral + 40 → libre · entre medias no se cambia el mapa.</p>
+      </div>
+
+      <div class="bloque">
+        <h2>Origen y meta</h2>
+        <div class="fila">
+          <label class="campo">Origen fila <input id="origenFila" type="number" min="0" value="0" /></label>
+          <label class="campo">Origen col <input id="origenCol" type="number" min="0" value="2" /></label>
+        </div>
+        <div class="fila">
+          <label class="campo">Meta fila <input id="metaFila" type="number" min="0" value="1" /></label>
+          <label class="campo">Meta col <input id="metaCol" type="number" min="0" value="2" /></label>
+        </div>
+        <button id="btnEstablecer">Establecer origen y meta</button>
+      </div>
+
+      <div class="bloque">
+        <h2>Recorrido</h2>
+        <div class="fila">
+          <button id="btnIniciar" class="primario">Iniciar recorrido</button>
+          <button id="btnPausar">Pausar</button>
+        </div>
+        <div class="fila">
+          <button id="btnDetener" class="peligro">Detener</button>
+          <button id="btnReiniciarMapa">Reiniciar mapa</button>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h2>Manual</h2>
+        <div class="fila">
+          <button id="btnAvanzar">Avanzar</button>
+          <button id="btnRetroceder">Retroceder</button>
+        </div>
+        <div class="fila">
+          <button id="btnGirarIzq">Izquierda</button>
+          <button id="btnGirarDer">Derecha</button>
+        </div>
+        <p class="nota">El modo manual no actualiza la posición del mapa: úsalo para comprobar el robot y luego reinicia el mapa.</p>
+      </div>
+
+      <div class="bloque">
+        <div class="fila">
+          <button id="btnMostrarJson">Mostrar JSON</button>
+        </div>
+        <h2>Registro</h2>
+        <div id="log" class="log"></div>
+      </div>
+    </aside>
+  </main>
 </body>
 </html>
