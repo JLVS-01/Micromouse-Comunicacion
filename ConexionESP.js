@@ -6,6 +6,7 @@
 const IP_ROBOT = "192.168.4.1";
 const TIMEOUT_ACK_MS = 15000; // margen amplio: una casilla puede tardar
 const UMBRAL_ABIERTO_EXTRA = 40;
+const VELOCIDAD_CARRERA = 70; // velocidad base del camino más corto
 
 // --- Estado de la conexión y la misión ---
 let ws = null;
@@ -47,6 +48,7 @@ const dom = {
   btnIniciar: document.getElementById("btnIniciar"),
   btnPausar: document.getElementById("btnPausar"),
   btnDetener: document.getElementById("btnDetener"),
+  btnCarrera: document.getElementById("btnCarrera"),
   btnReiniciarMapa: document.getElementById("btnReiniciarMapa"),
 
   btnAvanzar: document.getElementById("btnAvanzar"),
@@ -276,7 +278,36 @@ async function iniciarRecorrido() {
   await bucleMision();
 }
 
-async function bucleMision() {
+// El camino más corto no arranca solo: se lanza desde el botón una vez
+// completada la vuelta.
+async function iniciarCarrera() {
+  if (!conectado) {
+    log("Conecta con el robot antes de iniciar la carrera.", "error");
+    return;
+  }
+  if (misionActiva) {
+    log("Ya hay un recorrido en marcha.", "error");
+    return;
+  }
+  if (Floodfill.estado.fase !== "CAMINO_MAS_CORTO") {
+    log("La carrera solo está disponible al completar la vuelta.", "error");
+    return;
+  }
+
+  ultimaTelemetriaMs = Date.now();
+  sinFrescuraDesde = 0;
+  misionActiva = true;
+  pausado = false;
+  dom.btnPausar.textContent = "Pausar";
+
+  log(`Carrera del camino más corto iniciada a velocidad ${VELOCIDAD_CARRERA}.`, "ok");
+  actualizarPanelMision();
+  dibujar();
+
+  await bucleMision(true);
+}
+
+async function bucleMision(enCarrera = false) {
   while (misionActiva) {
     if (!conectado) {
       detenerMision("Sin conexión con el robot.", true);
@@ -308,9 +339,9 @@ async function bucleMision() {
       return;
     }
 
-    // Mapear exige las tres lecturas frescas; en el camino más corto no
-    // se mapea, así que no hace falta esperar a los laterales.
-    const explorando = Floodfill.estado.fase !== "CAMINO_MAS_CORTO";
+    // Mapear exige las tres lecturas frescas; en la carrera no se mapea,
+    // así que no hace falta esperar a los laterales.
+    const explorando = !enCarrera && Floodfill.estado.fase !== "CAMINO_MAS_CORTO";
     const fresca = t.izqReciente && t.derReciente && t.frenteValida;
     if (explorando && !fresca) {
       if (sinFrescuraDesde === 0) {
@@ -336,6 +367,14 @@ async function bucleMision() {
       detenerMision("Misión cumplida: camino más corto completado.", false);
       return;
     }
+
+    // Al completar la vuelta no se lanza el camino más corto solo:
+    // se detiene la misión y se habilita el botón "Iniciar carrera".
+    if (!enCarrera && Floodfill.estado.fase === "CAMINO_MAS_CORTO") {
+      detenerMision("Vuelta completada. Pulsa «Iniciar carrera» para el camino más corto.", false);
+      return;
+    }
+
     actualizarPanelMision();
     dibujar();
 
@@ -349,7 +388,9 @@ async function bucleMision() {
 
     // 1) Si el rumbo no coincide, primero solo gira y vuelve a decidir.
     if (giro !== 0) {
-      const ack = await enviarSecuencia([{ accion: "girar_grados", grados: giro }]);
+      const accionGiro = { accion: "girar_grados", grados: giro };
+      if (enCarrera) accionGiro.velocidad = VELOCIDAD_CARRERA;
+      const ack = await enviarSecuencia([accionGiro]);
       if (!misionActiva) return;
       if (!ack) {
         detenerMision("El robot no respondió al giro.", true);
@@ -367,7 +408,9 @@ async function bucleMision() {
     }
 
     // 2) Rumbo correcto: avance seguro de una casilla y ack.
-    const ack = await enviarSecuencia([{ accion: "avanzar_seguro" }]);
+    const accionAvance = { accion: "avanzar_seguro" };
+    if (enCarrera) accionAvance.velocidad = VELOCIDAD_CARRERA;
+    const ack = await enviarSecuencia([accionAvance]);
     if (!misionActiva) return;
     if (!ack) {
       detenerMision("El robot no respondió al avance.", true);
@@ -411,6 +454,12 @@ function actualizarPanelMision() {
   dom.estadoFase.textContent = nombreFase(Floodfill.estado.fase);
   dom.estadoCelda.textContent = `(${Floodfill.estado.pos.fila}, ${Floodfill.estado.pos.col})`;
   dom.estadoRumbo.textContent = Floodfill.estado.rumbo;
+
+  // El botón de carrera solo se habilita tras completar la VUELTA y
+  // fuera de una misión en curso.
+  dom.btnCarrera.disabled = !(
+    Floodfill.estado.fase === "CAMINO_MAS_CORTO" && !misionActiva
+  );
 }
 
 function pintarIndicador(elemento, mm, reciente, umbral) {
@@ -707,6 +756,7 @@ function inicializarInterfaz() {
   });
   dom.btnPausar.addEventListener("click", alternarPausa);
   dom.btnDetener.addEventListener("click", detenerDesdeBoton);
+  dom.btnCarrera.addEventListener("click", iniciarCarrera);
   dom.btnReiniciarMapa.addEventListener("click", reiniciarMapa);
   dom.btnEstablecer.addEventListener("click", establecerOrigenMeta);
 

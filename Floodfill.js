@@ -1,14 +1,11 @@
 // =========================================================
-// FLOODFILL — Lógica de laberinto para el Micromouse real
-// Portada de FloodFill/Floodfill.js (simulación) sin la parte de
-// lectura de píxeles: aquí el mapa se construye con la telemetría
-// de los ToF que envía el robot.
+// FLOODFILL — Lógica de laberinto para el Micromouse 
 // =========================================================
 
-// --- Dimensiones y misión (edita aquí para otro laberinto) ---
+// --- Dimensiones y misión ---
 const CONFIG = {
-  filas: 3,
-  columnas: 3,
+  filas: 5,
+  columnas: 5,
   origen: { fila: 0, col: 2 },
   meta: { fila: 2, col: 0 },
   rumboInicial: "N", // N, E, S, O
@@ -27,7 +24,7 @@ const DELTAS = {
 const OPUESTA = { N: "S", S: "N", E: "O", O: "E" };
 const PARED = { N: "norte", E: "este", S: "sur", O: "oeste" };
 
-// Rumbo en grados (convención de la simulación: E=0, N=90, O=180, S=270)
+// Rumbo en grados (Convención: E=0, N=90, O=180, S=270)
 const ANGULO_RUMBO = { E: 0, N: 90, O: 180, S: 270 };
 
 function rotarIzquierda(rumbo) {
