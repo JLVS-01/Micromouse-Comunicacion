@@ -4,10 +4,10 @@
 
 // --- Dimensiones y misión ---
 const CONFIG = {
-  filas: 5,
-  columnas: 5,
-  origen: { fila: 0, col: 2 },
-  meta: { fila: 2, col: 0 },
+  filas: 3,
+  columnas: 3,
+  origen: { fila: 2, col: 0 },
+  meta: { fila: 2, col: 1 },
   rumboInicial: "N", // N, E, S, O
 };
 

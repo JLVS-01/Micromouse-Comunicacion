@@ -1,13 +1,16 @@
 :root {
-  --fondo: #0f172a;
-  --panel: #16213a;
-  --borde: #233252;
-  --texto: #e2e8f0;
-  --suave: #94a3b8;
-  --acento: #38bdf8;
-  --ok: #22c55e;
-  --aviso: #f59e0b;
-  --peligro: #ef4444;
+  --fondo: #1e2024;
+  --fondo-oscuro: #15171a;
+  --panel: #282b30;
+  --superficie: #32363d;
+  --borde: #3e424b;
+  --texto: #f1f3f5;
+  --suave: #9ea4b0;
+  --acento: #a3b8cc;
+  --acento-btn: #495464;
+  --ok: #34d399;
+  --aviso: #fbbf24;
+  --peligro: #f87171;
 }
 
 * {
@@ -27,28 +30,36 @@ header {
   justify-content: space-between;
   padding: 12px 20px;
   border-bottom: 1px solid var(--borde);
-  background: #0b1222;
+  background: var(--fondo-oscuro);
 }
 
 h1 {
   font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   margin: 0;
 }
 
 h2 {
-  font-size: 14px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--suave);
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 
 main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 330px;
   gap: 16px;
   padding: 16px;
   align-items: start;
+}
+
+.zona-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .vistas {
@@ -61,13 +72,16 @@ main {
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: 10px;
-  padding: 10px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 canvas {
-  width: 100%;
+  width: 80%;
+  aspect-ratio: 1 / 1;
   height: auto;
-  background: #0b1222;
+  background: var(--fondo-oscuro);
+  border: 1px solid var(--borde);
   border-radius: 8px;
   display: block;
 }
@@ -82,7 +96,8 @@ canvas {
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: 10px;
-  padding: 12px;
+  padding: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .bloque p {
@@ -105,17 +120,19 @@ canvas {
 }
 
 button {
-  background: #1e293b;
+  background: var(--superficie);
   color: var(--texto);
   border: 1px solid var(--borde);
   border-radius: 7px;
   padding: 8px 10px;
   font-size: 13px;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 button:hover:not(:disabled) {
   border-color: var(--acento);
+  background: #3a3f47;
 }
 
 button:disabled {
@@ -124,13 +141,24 @@ button:disabled {
 }
 
 button.primario {
-  background: #0369a1;
-  border-color: #0284c7;
+  background: var(--acento-btn);
+  border-color: #606e82;
+  font-weight: 500;
+}
+
+button.primario:hover:not(:disabled) {
+  background: #566375;
+  border-color: var(--acento);
 }
 
 button.peligro {
-  background: #7f1d1d;
-  border-color: #b91c1c;
+  background: #5c2828;
+  border-color: #8c3b3b;
+}
+
+button.peligro:hover:not(:disabled) {
+  background: #733232;
+  border-color: var(--peligro);
 }
 
 .campo {
@@ -142,8 +170,17 @@ button.peligro {
   margin-top: 6px;
 }
 
+.zona-principal .campo {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borde);
+}
+
 input[type="number"] {
-  background: #0b1222;
+  background: var(--fondo-oscuro);
   color: var(--texto);
   border: 1px solid var(--borde);
   border-radius: 6px;
@@ -152,31 +189,42 @@ input[type="number"] {
   width: 100%;
 }
 
+.zona-principal .campo input[type="number"] {
+  width: 110px;
+}
+
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--acento);
+}
+
 .sensores {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 12px;
 }
 
 .sensor {
-  background: #0b1222;
+  background: var(--fondo-oscuro);
   border: 1px solid var(--borde);
   border-radius: 8px;
-  padding: 8px;
+  padding: 12px;
   text-align: center;
 }
 
 .sensor .nombre {
   display: block;
   font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--suave);
 }
 
 .sensor strong {
   display: block;
-  font-size: 18px;
+  font-size: 20px;
   margin: 4px 0;
+  color: var(--texto);
 }
 
 .indicador {
@@ -200,12 +248,13 @@ input[type="number"] {
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
+  background: var(--superficie);
   border: 1px solid var(--borde);
 }
 
 .badge.ok {
   color: var(--ok);
-  border-color: var(--ok);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .badge.apagado {
@@ -227,7 +276,7 @@ input[type="number"] {
 .log {
   height: 140px;
   overflow-y: auto;
-  background: #0b1222;
+  background: var(--fondo-oscuro);
   border: 1px solid var(--borde);
   border-radius: 7px;
   padding: 8px;
@@ -251,6 +300,16 @@ input[type="number"] {
 
 @media (max-width: 1000px) {
   main {
+    grid-template-columns: 1fr;
+  }
+
+  .vistas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .vistas {
     grid-template-columns: 1fr;
   }
 }

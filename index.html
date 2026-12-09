@@ -18,30 +18,20 @@
   </header>
 
   <main>
-    <!-- ============ MATRICES ============ -->
-    <section class="vistas">
-      <div class="vista">
-        <h2>Mapeo</h2>
-        <canvas id="canvasMapeo" width="420" height="420"></canvas>
-      </div>
-      <div class="vista">
-        <h2>Floodfill</h2>
-        <canvas id="canvasFloodfill" width="420" height="420"></canvas>
-      </div>
-    </section>
+    <!-- ============ COLUMNA IZQUIERDA: MATRICES + SENSORES ============ -->
+    <div class="zona-principal">
+      <section class="vistas">
+        <div class="vista">
+          <h2>Mapeo</h2>
+          <canvas id="canvasMapeo" width="420" height="420"></canvas>
+        </div>
+        <div class="vista">
+          <h2>Floodfill</h2>
+          <canvas id="canvasFloodfill" width="420" height="420"></canvas>
+        </div>
+      </section>
 
-    <!-- ============ PANEL ============ -->
-    <aside class="panel">
-      <div class="bloque">
-        <h2>Misión</h2>
-        <p><span class="etiqueta">Fase:</span> <strong id="estadoFase">—</strong></p>
-        <p><span class="etiqueta">Celda:</span> <strong id="estadoCelda">—</strong></p>
-        <p><span class="etiqueta">Rumbo:</span> <strong id="estadoRumbo">—</strong></p>
-        <p><span class="etiqueta">Último id:</span> <strong id="estadoUltimoId">—</strong></p>
-        <p><span class="etiqueta">Última acción:</span> <strong id="estadoUltimaAccion">—</strong></p>
-      </div>
-
-      <div class="bloque">
+      <section class="bloque">
         <h2>Sensores (mm)</h2>
         <div class="sensores">
           <div class="sensor">
@@ -64,6 +54,18 @@
           Umbral de pared
           <input id="umbralPared" type="number" min="20" max="400" step="5" value="80" />
         </label>
+      </section>
+    </div>
+
+    <!-- ============ PANEL DERECHO ============ -->
+    <aside class="panel">
+      <div class="bloque">
+        <h2>Misión</h2>
+        <p><span class="etiqueta">Fase:</span> <strong id="estadoFase">—</strong></p>
+        <p><span class="etiqueta">Celda:</span> <strong id="estadoCelda">—</strong></p>
+        <p><span class="etiqueta">Rumbo:</span> <strong id="estadoRumbo">—</strong></p>
+        <p><span class="etiqueta">Último id:</span> <strong id="estadoUltimoId">—</strong></p>
+        <p><span class="etiqueta">Última acción:</span> <strong id="estadoUltimaAccion">—</strong></p>
       </div>
 
       <div class="bloque">
